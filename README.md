@@ -311,7 +311,3 @@ go build ./...
 - [benchstat](https://pkg.go.dev/golang.org/x/tools/cmd/benchstat)
 - [errgroup](https://pkg.go.dev/golang.org/x/sync/errgroup)
 - [sync.Pool](https://pkg.go.dev/sync#Pool)
-
-## 📝 Лицензия
-
-MIT

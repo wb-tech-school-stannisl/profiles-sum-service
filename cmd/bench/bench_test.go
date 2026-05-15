@@ -19,7 +19,6 @@ import (
 	"sum-service/internal/service"
 )
 
-// BenchmarkSumDirect measures direct service calls
 func BenchmarkSumDirect(b *testing.B) {
 	svc := service.NewSumService()
 	ctx := context.Background()
@@ -30,7 +29,6 @@ func BenchmarkSumDirect(b *testing.B) {
 	}
 }
 
-// BenchmarkSumSimple measures simple optimized calls
 func BenchmarkSumSimple(b *testing.B) {
 	svc := service.NewSumService()
 
@@ -40,7 +38,6 @@ func BenchmarkSumSimple(b *testing.B) {
 	}
 }
 
-// BenchmarkSumHTTP measures full HTTP request/response cycle
 func BenchmarkSumHTTP(b *testing.B) {
 	svc := service.NewSumService()
 	h := handler.NewSumHandler(svc)
@@ -65,7 +62,6 @@ func BenchmarkSumHTTP(b *testing.B) {
 	}
 }
 
-// BenchmarkSumHTTPKeepAlive measures HTTP with keep-alive
 func BenchmarkSumHTTPKeepAlive(b *testing.B) {
 	svc := service.NewSumService()
 	h := handler.NewSumHandler(svc)
@@ -96,7 +92,6 @@ func BenchmarkSumHTTPKeepAlive(b *testing.B) {
 	}
 }
 
-// BenchmarkSumBatch measures batch processing with errgroup
 func BenchmarkSumBatch(b *testing.B) {
 	svc := service.NewSumService()
 	h := handler.NewSumHandler(svc)
@@ -124,7 +119,6 @@ func BenchmarkSumBatch(b *testing.B) {
 	}
 }
 
-// BenchmarkSumConcurrent measures concurrent requests
 func BenchmarkSumConcurrent(b *testing.B) {
 	svc := service.NewSumService()
 	h := handler.NewSumHandler(svc)
@@ -152,11 +146,10 @@ func BenchmarkSumConcurrent(b *testing.B) {
 	})
 }
 
-// BenchmarkSumContextCancel measures context cancellation overhead
 func BenchmarkSumContextCancel(b *testing.B) {
 	svc := service.NewSumService()
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel() // Cancel immediately
+	cancel()
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -164,7 +157,6 @@ func BenchmarkSumContextCancel(b *testing.B) {
 	}
 }
 
-// BenchmarkSumWithPool measures sync.Pool effectiveness
 func BenchmarkSumWithPool(b *testing.B) {
 	pool := &sync.Pool{
 		New: func() interface{} {
@@ -180,7 +172,6 @@ func BenchmarkSumWithPool(b *testing.B) {
 	}
 }
 
-// BenchmarkSumNoPool measures without sync.Pool
 func BenchmarkSumNoPool(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -189,7 +180,6 @@ func BenchmarkSumNoPool(b *testing.B) {
 	}
 }
 
-// BenchmarkSumJSONEncode measures JSON encoding overhead
 func BenchmarkSumJSONEncode(b *testing.B) {
 	resp := models.SumResponse{
 		Result:  300,
@@ -203,7 +193,6 @@ func BenchmarkSumJSONEncode(b *testing.B) {
 	}
 }
 
-// BenchmarkSumJSONDecode measures JSON decoding overhead
 func BenchmarkSumJSONDecode(b *testing.B) {
 	data := []byte(`{"a":100,"b":200}`)
 
@@ -214,7 +203,6 @@ func BenchmarkSumJSONDecode(b *testing.B) {
 	}
 }
 
-// BenchmarkErrGroup measures errgroup overhead for concurrent operations
 func BenchmarkErrGroup(b *testing.B) {
 	svc := service.NewSumService()
 
@@ -231,7 +219,6 @@ func BenchmarkErrGroup(b *testing.B) {
 	}
 }
 
-// BenchmarkMemoryAllocation measures memory allocation patterns
 func BenchmarkMemoryAllocation(b *testing.B) {
 	b.ReportAllocs()
 
@@ -242,17 +229,14 @@ func BenchmarkMemoryAllocation(b *testing.B) {
 	}
 }
 
-// CompareBenchmarks runs comparison between implementations
 func CompareBenchmarks() {
 	fmt.Println("\n=== Benchmark Comparison ===")
 
-	// Run with different sizes
 	sizes := []int{100, 1000, 10000}
 
 	for _, size := range sizes {
 		fmt.Printf("\nSize: %d requests\n", size)
 
-		// Simple sum
 		start := time.Now()
 		svc := service.NewSumService()
 		for i := 0; i < size; i++ {
@@ -260,7 +244,6 @@ func CompareBenchmarks() {
 		}
 		fmt.Printf("SumSimple: %v\n", time.Since(start))
 
-		// Pooled sum
 		start = time.Now()
 		for i := 0; i < size; i++ {
 			buf := make([]byte, 1024)
@@ -278,7 +261,6 @@ func init() {
 	}
 }
 
-// Benchmark results saved for comparison
 type BenchmarkResult struct {
 	Name      string
 	OpsPerSec float64

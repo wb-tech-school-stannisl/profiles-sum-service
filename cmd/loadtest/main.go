@@ -35,7 +35,7 @@ func main() {
 	}
 
 	reqBody := models.SumRequest{A: 100, B: 200}
-	_, _ = json.Marshal(reqBody) // Pre-serialize for reference
+	_, _ = json.Marshal(reqBody)
 
 	start := time.Now()
 	endTime := start.Add(*duration)
@@ -62,7 +62,6 @@ func main() {
 				return
 			}
 
-			// Reuse body buffer
 			_, err = io.ReadAll(resp.Body)
 			resp.Body.Close()
 
@@ -86,7 +85,6 @@ func main() {
 	wg.Wait()
 	elapsed := time.Since(start)
 
-	// Calculate statistics
 	var min, max, avg time.Duration
 	if len(latencies) > 0 {
 		min = latencies[0]
@@ -104,10 +102,8 @@ func main() {
 		avg = time.Duration(sum / int64(len(latencies)))
 	}
 
-	// Calculate percentiles
 	var p50, p95, p99 time.Duration
 	if len(latencies) > 0 {
-		// Sort latencies (simple sort for small arrays)
 		for i := 0; i < len(latencies)-1; i++ {
 			for j := i + 1; j < len(latencies); j++ {
 				if latencies[j] < latencies[i] {
@@ -139,7 +135,6 @@ func main() {
 	fmt.Printf("  p99:    %v\n", p99)
 }
 
-// HTTPClient implements load testing with connection pooling
 type HTTPClient struct {
 	client   *http.Client
 	baseURL  string
@@ -161,7 +156,7 @@ func NewHTTPClient(baseURL string, poolSize int) *HTTPClient {
 
 func (c *HTTPClient) DoSum(ctx context.Context, a, b int64) (*models.SumResponse, error) {
 	req := models.SumRequest{A: a, B: b}
-	_, _ = json.Marshal(req) // Serialize for reference
+	_, _ = json.Marshal(req)
 
 	httpReq, err := http.NewRequestWithContext(ctx, "POST", c.baseURL, nil)
 	if err != nil {
@@ -183,7 +178,6 @@ func (c *HTTPClient) DoSum(ctx context.Context, a, b int64) (*models.SumResponse
 	return &result, nil
 }
 
-// save results to file
 func saveResults(results []Result, filename string) error {
 	f, err := os.Create(filename)
 	if err != nil {

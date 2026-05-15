@@ -13,7 +13,6 @@ import (
 	"sum-service/internal/service"
 )
 
-// SumHandler handles HTTP requests for sum operations
 type SumHandler struct {
 	svc      *service.SumService
 	respPool sync.Pool
@@ -21,23 +20,19 @@ type SumHandler struct {
 	bufs     sync.Pool
 }
 
-// NewSumHandler creates new handler with connection pooling
 func NewSumHandler(svc *service.SumService) *SumHandler {
 	h := &SumHandler{svc: svc}
 
-	// Response buffer pool
 	h.respPool.New = func() interface{} {
 		return &responseBuffer{
 			data: make([]byte, 0, 256),
 		}
 	}
 
-	// Request buffer pool
 	h.reqPool.New = func() interface{} {
 		return make([]byte, 0, 512)
 	}
 
-	// Buffer pool for JSON encoding
 	h.bufs.New = func() interface{} {
 		return make([]byte, 0, 1024)
 	}
@@ -49,7 +44,6 @@ type responseBuffer struct {
 	data []byte
 }
 
-// Sum handles POST /api/v1/sum
 func (h *SumHandler) Sum(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -58,7 +52,6 @@ func (h *SumHandler) Sum(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 
-	// Read body with buffer reuse
 	body := h.bufs.Get().([]byte)
 	defer h.bufs.Put(body[:0])
 
@@ -71,14 +64,12 @@ func (h *SumHandler) Sum(w http.ResponseWriter, r *http.Request) {
 	}
 	body = body[:n]
 
-	// Parse request using pooled buffer
 	var req models.SumRequest
 	if err := json.Unmarshal(body, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON: "+err.Error())
 		return
 	}
 
-	// Process sum with context
 	start := time.Now()
 	result, err := h.svc.Sum(ctx, req.A, req.B)
 
@@ -97,7 +88,6 @@ func (h *SumHandler) Sum(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Encode response with pooled buffer
 	respBytes := h.respPool.Get().(*responseBuffer)
 	defer h.respPool.Put(respBytes)
 
@@ -118,14 +108,12 @@ func (w writerPooler) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// Health handles GET /health
 func (h *SumHandler) Health(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	var wg sync.WaitGroup
 	var healthStatus string
 
-	// Parallel health checks using errgroup pattern
 	errChan := make(chan error, 2)
 
 	wg.Add(1)
@@ -142,7 +130,7 @@ func (h *SumHandler) Health(w http.ResponseWriter, r *http.Request) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		_ = h.svc.GetStats() // Get stats for health check
+		_ = h.svc.GetStats()
 	}()
 
 	wg.Wait()
@@ -160,7 +148,6 @@ func (h *SumHandler) Health(w http.ResponseWriter, r *http.Request) {
 		Version:   "1.0.0",
 	}
 
-	// Get pooled buffer
 	respBytes := h.respPool.Get().(*responseBuffer)
 	defer h.respPool.Put(respBytes)
 
@@ -172,7 +159,6 @@ func (h *SumHandler) Health(w http.ResponseWriter, r *http.Request) {
 	w.Write(respBytes.data)
 }
 
-// BatchSum handles batch sum operations with errgroup
 func (h *SumHandler) BatchSum(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -181,7 +167,6 @@ func (h *SumHandler) BatchSum(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 
-	// Read request
 	body := h.bufs.Get().([]byte)
 	defer h.bufs.Put(body[:0])
 
@@ -203,7 +188,6 @@ func (h *SumHandler) BatchSum(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Process batch with errgroup for parallel execution
 	g, ctx := errgroup.WithContext(ctx)
 
 	results := make([]int64, len(requests))
@@ -241,7 +225,6 @@ func (h *SumHandler) BatchSum(w http.ResponseWriter, r *http.Request) {
 	w.Write(respBytes.data)
 }
 
-// Metrics handles GET /metrics (simple prometheus-style)
 func (h *SumHandler) Metrics(w http.ResponseWriter, r *http.Request) {
 	stats := h.svc.GetStats()
 
@@ -269,7 +252,6 @@ func writeError(w http.ResponseWriter, code int, message string) {
 	json.NewEncoder(w).Encode(resp)
 }
 
-// ValidateRequest validates SumRequest
 func ValidateRequest(req *models.SumRequest) error {
 	if req.A > 9223372036854775807-req.B {
 		return fmt.Errorf("overflow: %d + %d exceeds int64 max", req.A, req.B)
