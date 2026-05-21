@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(go test *)",
-      "Bash(tee bench_results/baseline.txt)"
-    ]
-  }
-}
